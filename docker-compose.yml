@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      # Ánh xạ khoá trong .env sang biến của Postgres
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - shop-net
+
+  app:
+    build: ./app
+    restart: on-failure   # app lỗi lúc khởi động thì tự chạy lại
+    environment:
+      # Ánh xạ sang tên biến mà ứng dụng đọc; DB_HOST là tên dịch vụ db
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${WEB_PORT}:8080"
+    depends_on:
+      - db
+    networks:
+      - shop-net
+
+volumes:
+  pgdata:
+
+networks:
+  shop-net:
