@@ -2,8 +2,12 @@ name: Release image
 
 on:
   push:
-    branches:
+    tags:
       - 'release-*'
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   image:
@@ -14,10 +18,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '11'
+          java-version: '17'
 
       - name: Test
+        working-directory: app
         run: ./gradlew test
+
+      - name: Tên image viết thường
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/shoplite-km" >> "$GITHUB_OUTPUT"
 
       - name: Login GHCR
         uses: docker/login-action@v3
@@ -29,6 +38,6 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./app
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/shoplite-km:${{ github.ref_name }}
+          tags: ${{ steps.img.outputs.name }}:${{ github.ref_name }}
